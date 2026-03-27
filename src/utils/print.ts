@@ -19,7 +19,8 @@ export async function printToTVS(printerName: string) {
   // Footer
   "TEXT 200,170,\"2\",0,1,1,\"Rs. 299\"\n",
 
-  "PRINT 1\n"
+  "PRINT 1\n",
+  "\x1D\x56\x00" // ESC/POS cut paper command
     ];
 
     await qz.print(config, data);
