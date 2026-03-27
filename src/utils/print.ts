@@ -25,3 +25,46 @@ export async function printToTVS(printerName: string) {
 
     await qz.print(config, data);
 }
+
+/**
+ * Sends pure text to the printer. Useful for ESC/POS receipt printers.
+ */
+export async function sendTextData(printerName: string, text: string) {
+    const qz = await connectQZ();
+    const config = qz.configs.create(printerName);
+
+    const data = [text];
+
+    await qz.print(config, data);
+}
+
+/**
+ * Sends the ESC/POS cut paper command.
+ */
+export async function cutPaper(printerName: string) {
+    const qz = await connectQZ();
+    const config = qz.configs.create(printerName);
+
+    const data = [
+        "\n\n\n\n",   // Feed a few lines before cutting so text isn't cut off
+        "\x1D\x56\x00"  // ESC/POS cut paper command
+    ];
+
+    await qz.print(config, data);
+}
+
+/**
+ * Sends text and then immediately cuts the paper in a single print job.
+ */
+export async function printTextAndCut(printerName: string, text: string) {
+    const qz = await connectQZ();
+    const config = qz.configs.create(printerName);
+
+    const data = [
+        text,
+        "\n\n\n\n",     // Feed a few lines
+        "\x1D\x56\x00"    // Cut
+    ];
+
+    await qz.print(config, data);
+}

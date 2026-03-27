@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { getPrinters } from "../../utils/qz";
-import { printToTVS } from "../../utils/print";
+import { printToTVS, printTextAndCut, cutPaper } from "../../utils/print";
 
 export default function PrinterTesting() {
     const [printers, setPrinters] = useState<string[]>([]);
     const [selectedPrinter, setSelectedPrinter] = useState<string>("");
+    const [textInput, setTextInput] = useState<string>("Hello, this is a test receipt!\n\nThank you for shopping.");
 
     useEffect(() => {
         async function fetchPrinters() {
@@ -32,10 +33,38 @@ export default function PrinterTesting() {
         }
         try {
             await printToTVS(selectedPrinter);
-            alert("Print command sent successfully!");
+            alert("TSPL Print command sent successfully!");
         } catch (error: any) {
-            console.error("Printing failed:", error);
+            console.error("TSPL Printing failed:", error);
             alert("Printing failed: " + error.message);
+        }
+    };
+
+    const handleTextPrintAndCut = async () => {
+        if (!selectedPrinter) {
+            alert("Please select a printer first.");
+            return;
+        }
+        try {
+            await printTextAndCut(selectedPrinter, textInput);
+            alert("Text print & cut command sent successfully!");
+        } catch (error: any) {
+            console.error("Text Printing failed:", error);
+            alert("Printing failed: " + error.message);
+        }
+    };
+
+    const handleCutOnly = async () => {
+        if (!selectedPrinter) {
+            alert("Please select a printer first.");
+            return;
+        }
+        try {
+            await cutPaper(selectedPrinter);
+            alert("Cut command sent successfully!");
+        } catch (error: any) {
+            console.error("Cutting failed:", error);
+            alert("Cutting failed: " + error.message);
         }
     };
 
@@ -77,12 +106,41 @@ export default function PrinterTesting() {
                 </div>
             </div>
 
-            <button
-                onClick={handlePrint}
-                className="w-full py-4 rounded-2xl bg-primary text-white font-bold text-lg hover:bg-primary-dark transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg shadow-primary/25"
-            >
-                Print
-            </button>
+            <div className="mb-6">
+                <label className="block text-sm font-medium text-foreground/80 mb-2">
+                    Text to Print (ESC/POS)
+                </label>
+                <textarea
+                    value={textInput}
+                    onChange={(e) => setTextInput(e.target.value)}
+                    rows={3}
+                    className="w-full bg-background/50 border border-white/10 rounded-xl px-4 py-3 text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+                />
+            </div>
+
+            <div className="flex flex-col gap-3">
+                <button
+                    onClick={handleTextPrintAndCut}
+                    className="w-full py-4 rounded-2xl bg-secondary text-white font-bold text-lg hover:bg-secondary/90 transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg shadow-secondary/25"
+                >
+                    Print Text & Cut Paper
+                </button>
+                
+                <div className="flex gap-3">
+                    <button
+                        onClick={handlePrint}
+                        className="flex-1 py-3 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary-dark transition-all transform hover:scale-[1.02] active:scale-95 shadow-md shadow-primary/20"
+                    >
+                        Print TSPL Label
+                    </button>
+                    <button
+                        onClick={handleCutOnly}
+                        className="flex-1 py-3 rounded-xl bg-red-500 text-white font-bold text-sm hover:bg-red-600 transition-all transform hover:scale-[1.02] active:scale-95 shadow-md shadow-red-500/20"
+                    >
+                        Cut Only
+                    </button>
+                </div>
+            </div>
 
             <div className="mt-8 pt-6 border-t border-white/5">
                 <a
