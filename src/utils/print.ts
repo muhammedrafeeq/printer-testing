@@ -46,7 +46,7 @@ export async function cutPaper(printerName: string) {
     const config = qz.configs.create(printerName);
 
     const data = [
-        "\n\n\n\n",   // Feed a few lines before cutting so text isn't cut off
+        "\n\n\n\n\n\n\n\n",   // Feed a few lines before cutting so text isn't cut off
         "\x1D\x56\x00"  // ESC/POS cut paper command
     ];
 
@@ -61,8 +61,13 @@ export async function printTextAndCut(printerName: string, text: string) {
     const config = qz.configs.create(printerName);
 
     const data = [
+        "\x1B\x61\x01", // ESC a 1 -> Align Center
+        "\x1D\x21\x11", // GS ! 11 -> Double width & double height for bigger text
         text,
-        "\n\n\n\n",     // Feed a few lines
+        "\n",
+        "\x1D\x21\x00", // GS ! 00 -> Reset text size back to normal
+        "\x1B\x61\x00", // ESC a 0 -> Reset alignment to left
+        "\n\n\n\n\n\n\n\n", // Feed extra lines (8 lines) so the receipt is long enough
         "\x1D\x56\x00"    // Cut
     ];
 
